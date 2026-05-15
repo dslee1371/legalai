@@ -1,0 +1,44 @@
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+    container_name: legalai-es
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=true
+      - ELASTIC_PASSWORD=changeme
+      - xpack.security.http.ssl.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -u elastic:changeme http://localhost:9200/_cluster/health | grep -q '\"status\":\"green\\|yellow\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # nori (한국어 형태소 분석기) 플러그인 설치가 필요합니다.
+  # 최초 실행 후: docker exec legalai-es bin/elasticsearch-plugin install analysis-nori
+  # 그 후 컨테이너를 재시작하세요: docker compose restart elasticsearch
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: legalai-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - LEGAL_RAG_ES_HOST=elasticsearch
+      - LEGAL_RAG_ES_PORT=9200
+      - LEGAL_RAG_ES_PASSWORD=changeme
+      - LEGAL_RAG_VLLM_BASE_URL=http://host.docker.internal:8000/v1
+    volumes:
+      - ./uploads:/app/uploads
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+volumes:
+  es_data:

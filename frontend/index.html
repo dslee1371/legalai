@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal RAG - 법률 문서 분석 시스템</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app">
+        <header>
+            <h1>Legal RAG</h1>
+            <p class="subtitle">용역 계약서 분석 시스템</p>
+        </header>
+
+        <div class="main-layout">
+            <aside class="sidebar">
+                <div class="upload-section">
+                    <h2>문서 업로드</h2>
+                    <div class="dropzone" id="dropzone">
+                        <div class="dropzone-content">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                            <p>PDF 또는 DOC 파일을<br>드래그하거나 클릭하세요</p>
+                        </div>
+                        <input type="file" id="fileInput" accept=".pdf,.doc,.docx" hidden>
+                    </div>
+                    <div class="upload-progress" id="uploadProgress" hidden>
+                        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                        <p id="uploadStatus">업로드 중...</p>
+                    </div>
+                </div>
+
+                <div class="documents-section">
+                    <h2>업로드된 문서</h2>
+                    <div id="documentList" class="document-list">
+                        <p class="empty-state">업로드된 문서가 없습니다</p>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="chat-area">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="welcome-message">
+                        <h2>계약서에 대해 질문하세요</h2>
+                        <p>문서를 업로드하면 계약 조항에 대해 질문할 수 있습니다.</p>
+                        <div class="example-questions">
+                            <button class="example-btn" onclick="askExample(this)">계약 해지 조건은?</button>
+                            <button class="example-btn" onclick="askExample(this)">손해배상 규정은?</button>
+                            <button class="example-btn" onclick="askExample(this)">대금 지급 방법은?</button>
+                            <button class="example-btn" onclick="askExample(this)">비밀유지 의무 내용은?</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input-area">
+                    <div class="selected-doc" id="selectedDoc" hidden>
+                        <span id="selectedDocName"></span>
+                        <button onclick="clearDocFilter()" class="clear-btn">&times;</button>
+                    </div>
+                    <form id="chatForm" class="chat-form">
+                        <input
+                            type="text"
+                            id="chatInput"
+                            placeholder="계약서에 대해 질문하세요..."
+                            autocomplete="off"
+                        >
+                        <button type="submit" id="sendBtn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script src="/static/app.js"></script>
+</body>
+</html>
